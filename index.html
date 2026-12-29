@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f4c81" />
+  <title>Lịch Báo Giảng — Android</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #09355c;
+      --accent: #f59e0b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #16a34a;
+      --red: #dc2626;
+      --blue: #2563eb;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0f4c81 0%, #1d6fa5 55%, #38bdf8 100%);
+      color: #fff;
+      padding: 18px 16px 22px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: 0 8px 24px rgba(15, 76, 129, 0.22);
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 24px;
+      letter-spacing: 0.4px;
+      text-align: center;
+      color: #fde047;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.22);
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .meta-box {
+      background: rgba(255,255,255,0.16);
+      backdrop-filter: blur(6px);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .meta-label { opacity: 0.85; font-size: 11px; display: block; }
+    .meta-value { font-weight: 700; font-size: 13px; }
+    .hero-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #fff;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-green { background: var(--green); }
+    .btn-red { background: var(--red); }
+    .btn-blue { background: var(--blue); }
+    .btn-dark { background: #1e293b; }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .container { padding: 14px 14px 0; max-width: 900px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      border: 1px solid var(--border);
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 140px; }
+    .field label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+    }
+    .stat-title { font-size: 12px; color: var(--muted); }
+    .stat-num { font-size: 24px; font-weight: 800; color: var(--primary); margin: 2px 0; }
+    .stat-sub { font-size: 11px; color: var(--muted); }
+    .day-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .day-head {
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .day-head strong { font-size: 15px; }
+    .day-head span { font-size: 12px; opacity: 0.9; }
+    .day-body { padding: 12px; }
+    .empty-day { text-align: center; color: var(--muted); font-size: 13px; padding: 10px 0; }
+    .lesson-item {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #f8fafc;
+    }
+    .lesson-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    .lesson-meta { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .lesson-actions { display: flex; gap: 6px; margin-top: 8px; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      z-index: 40;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      padding: 6px 4px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .nav-btn.active { background: #e0f2fe; color: var(--primary); }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.55);
+      display: none;
+      align-items: flex-end;
+      z-index: 60;
+    }
+    .modal.open { display: flex; }
+    .modal-sheet {
+      background: #fff;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      padding: 16px;
+    }
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 90;
+      display: none;
+    }
+    .toast.show { display: block; }
+    .hidden { display: none !important; }
+    @media print {
+      .bottom-nav, .hero-actions, .no-print { display: none !important; }
+      body { padding-bottom: 0; background: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <header class="hero">
+    <h1>LỊCH BÁO GIẢNG</h1>
+    <div class="meta-grid">
+      <div class="meta-box">
+        <span class="meta-label">Trường</span>
+        <span id="hdrSchool" class="meta-value">THCS &amp; THPT Đường Hoa Cương</span>
+      </div>
+      <div class="meta-box">
+        <span class="meta-label">Giáo viên</span>
+        <span id="hdrTeacher" class="meta-value">Lương Hoài Mạnh</span>
+      </div>
+    </div>
+    <div class="hero-actions no-print">
+      <button class="btn btn-green" onclick="saveAllToast()">💾 Lưu tất cả</button>
+      <button class="btn btn-red" onclick="clearAllData()">🗑️ Xóa tất cả</button>
+      <button class="btn btn-blue" onclick="exportCSV()">📊 Xuất Excel (.csv)</button>
+      <button class="btn btn-dark" onclick="window.print()">🖨️ In / Lưu PDF</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: LỊCH -->
+    <section id="tab-schedule">
+      <div class="card no-print">
+        <div class="row" style="margin-bottom:10px;">
+          <div class="field">
+            <label>Năm học</label>
+            <select id="yearSelect" onchange="onYearChange()"></select>
+          </div>
+          <button class="btn btn-blue btn-sm" style="margin-top:18px;" onclick="addYear()">+ Năm mới</button>
+        </div>
+
+        <div class="row" style="margin-bottom:10px;">
+          <div class="field" style="max-width:90px;">
+            <label>Tuần</label>
+            <input id="weekNum" type="number" min="1" max="53" onchange="updateWeekMeta()" />
+          </div>
+          <div class="field">
+            <label>Bắt đầu (Thứ 2)</label>
+            <input id="weekStart" type="date" onchange="updateWeekMeta()" />
+          </div>
+          <div class="field">
+            <label>Kết thúc (Thứ 7)</label>
+            <input id="weekEnd" type="date" onchange="updateWeekMeta()" />
+          </div>
+        </div>
+
+        <div class="row" style="margin-bottom:10px;">
+          <button class="btn btn-blue btn-sm" onclick="openLessonModal()">+ Thêm tiết dạy</button>
+          <button class="btn btn-outline btn-sm" onclick="copyPrevWeek()">📋 Sao chép tuần trước</button>
+          <button class="btn btn-outline btn-sm" onclick="resetFilters()">✕ Xóa lọc</button>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <select id="filterClass" onchange="render()"><option value="">Tất cả lớp</option></select>
+          </div>
+          <div class="field">
+            <select id="filterSubject" onchange="render()"><option value="">Tất cả môn</option></select>
+          </div>
+          <div class="field">
+            <select id="filterSession" onchange="render()">
+              <option value="">Cả Sáng &amp; Chiều</option>
+              <option value="Sáng">Buổi Sáng</option>
+              <option value="Chiều">Buổi Chiều</option>
+            </select>
+          </div>
+          <div class="field">
+            <input id="searchInput" type="search" placeholder="Tìm bài dạy, thiết bị..." oninput="render()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-title">Tổng số tiết trong tuần</div>
+          <div id="statTotal" class="stat-num">0</div>
+          <div id="statSession" class="stat-sub">Sáng: 0 · Chiều: 0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Số lớp giảng dạy</div>
+          <div id="statClasses" class="stat-num">0</div>
+          <div class="stat-sub">Theo tuần đang chọn</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Số môn học</div>
+          <div id="statSubjects" class="stat-num">0</div>
+          <div class="stat-sub">Phân phối chương trình</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Tiết đang hiển thị</div>
+          <div id="statFiltered" class="stat-num">0</div>
+          <div class="stat-sub">Sau khi áp dụng bộ lọc</div>
+        </div>
+      </div>
+
+      <div id="daysContainer"></div>
+    </section>
+
+    <!-- TAB 2: SAO LƯU JSON -->
+    <section id="tab-backup" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 10px;">📤 Xuất / Nhập JSON (Đổi điện thoại)</h3>
+        <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">
+          Xuất file <code>.json</code> trên máy cũ, gửi qua Zalo/Drive/máy tính, sau đó mở app trên máy mới và nhập lại.
+        </p>
+        <div class="row" style="margin-bottom:10px;">
+          <button class="btn btn-green" onclick="exportJSON()">⬇️ Tải file JSON</button>
+          <button class="btn btn-outline" onclick="copyJSON()">📋 Sao chép JSON</button>
+          <label class="btn btn-blue" style="cursor:pointer;">
+            ⬆️ Chọn file JSON
+            <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSONFile(event)" />
+          </label>
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label>Chế độ khi nhập JSON</label>
+          <select id="importMode">
+            <option value="merge">Gộp dữ liệu (giữ dữ liệu hiện có, thêm/cập nhật mới)</option>
+            <option value="replace">Ghi đè toàn bộ (xóa dữ liệu cũ trên máy này)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Nội dung JSON (có thể dán trực tiếp để nhập)</label>
+          <textarea id="jsonBox" rows="8" placeholder='{"school":"...","years":{...}}'></textarea>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn btn-dark" onclick="importJSONText()">Nhập từ ô JSON</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CÀI ĐẶT -->
+    <section id="tab-settings" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 10px;">⚙️ Thông tin giáo viên &amp; trường</h3>
+        <div class="field" style="margin-bottom:10px;">
+          <label>Tên trường</label>
+          <input id="cfgSchool" type="text" />
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label>Họ tên giáo viên</label>
+          <input id="cfgTeacher" type="text" />
+        </div>
+        <button class="btn btn-green" onclick="saveSettings()">Lưu thông tin</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL THÊM / SỬA TIẾT -->
+  <div id="lessonModal" class="modal" onclick="if(event.target===this)closeLessonModal()">
+    <div class="modal-sheet">
+      <h3 id="modalTitle" style="margin:0 0 12px;">Thêm tiết dạy</h3>
+      <input type="hidden" id="editLessonId" />
+      <div class="row" style="margin-bottom:10px;">
+        <div class="field">
+          <label>Thứ</label>
+          <select id="lDay">
+            <option value="2">Thứ Hai</option>
+            <option value="3">Thứ Ba</option>
+            <option value="4">Thứ Tư</option>
+            <option value="5">Thứ Năm</option>
+            <option value="6">Thứ Sáu</option>
+            <option value="7">Thứ Bảy</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Buổi</label>
+          <select id="lSession">
+            <option value="Sáng">Sáng</option>
+            <option value="Chiều">Chiều</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Tiết</label>
+          <input id="lPeriod" type="number" min="1" max="10" value="1" />
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:10px;">
+        <div class="field">
+          <label>Lớp</label>
+          <input id="lClass" type="text" placeholder="VD: 10A1" />
+        </div>
+        <div class="field">
+          <label>Môn học</label>
+          <input id="lSubject" type="text" placeholder="VD: Toán" />
+        </div>
+        <div class="field">
+          <label>Tiết PPCT</label>
+          <input id="lPPCT" type="text" placeholder="VD: 25" />
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label>Tên bài dạy / Nội dung</label>
+        <input id="lTopic" type="text" placeholder="Nhập tên bài dạy" />
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label>Thiết bị dạy học</label>
+        <input id="lEquip" type="text" placeholder="VD: Máy chiếu, bảng phụ" />
+      </div>
+      <div class="field" style="margin-bottom:14px;">
+        <label>Ghi chú</label>
+        <input id="lNote" type="text" placeholder="Ghi chú thêm (nếu có)" />
+      </div>
+      <div class="row">
+        <button class="btn btn-green" style="flex:1;" onclick="saveLesson()">Lưu tiết dạy</button>
+        <button class="btn btn-outline" onclick="closeLessonModal()">Hủy</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav no-print">
+    <button class="nav-btn active" id="nav-schedule" onclick="switchTab('schedule')">📅 Lịch dạy</button>
+    <button class="nav-btn" id="nav-backup" onclick="switchTab('backup')">🔄 JSON</button>
+    <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')">⚙️ Cài đặt</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "LBG_ANDROID_V1";
+    const DAYS = [
+      { d: 2, name: "Thứ Hai", offset: 0 },
+      { d: 3, name: "Thứ Ba", offset: 1 },
+      { d: 4, name: "Thứ Tư", offset: 2 },
+      { d: 5, name: "Thứ Năm", offset: 3 },
+      { d: 6, name: "Thứ Sáu", offset: 4 },
+      { d: 7, name: "Thứ Bảy", offset: 5 }
+    ];
+
+    function defaultData() {
+      return {
+        school: "THCS & THPT Đường Hoa Cương",
+        teacher: "Lương Hoài Mạnh",
+        currentYear: "2026-2027",
+        years: {
+          "2026-2027": {
+            currentWeek: 13,
+            weeks: {
+              13: { start: "2026-11-30", end: "2026-12-05", lessons: [] }
+            }
+          }
+        }
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultData();
+        const parsed = JSON.parse(raw);
+        return { ...defaultData(), ...parsed };
+      } catch {
+        return defaultData();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function saveAllToast() {
+      saveState();
+      toast("Đã lưu toàn bộ dữ liệu trên máy");
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function switchTab(tab) {
+      ["schedule", "backup", "settings"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+        document.getElementById("nav-" + t).classList.toggle("active", t === tab);
+      });
+      if (tab === "backup") {
+        document.getElementById("jsonBox").value = JSON.stringify(state, null, 2);
+      }
+      if (tab === "settings") {
+        document.getElementById("cfgSchool").value = state.school;
+        document.getElementById("cfgTeacher").value = state.teacher;
+      }
+    }
+
+    function currentYearObj() {
+      if (!state.years[state.currentYear]) {
+        const first = Object.keys(state.years)[0] || "2026-2027";
+        state.currentYear = first;
+        if (!state.years[first]) state.years[first] = { currentWeek: 13, weeks: { 13: { start: "2026-11-30", end: "2026-12-05", lessons: [] } } };
+      }
+      return state.years[state.currentYear];
+    }
+
+    function currentWeekObj() {
+      const y = currentYearObj();
+      const wNum = Number(y.currentWeek || 13);
+      if (!y.weeks[wNum]) {
+        y.weeks[wNum] = { start: "2026-11-30", end: "2026-12-05", lessons: [] };
+      }
+      return y.weeks[wNum];
+    }
+
+    function addYear() {
+      const name = prompt("Nhập năm học mới (VD: 2027-2028):");
+      if (!name || !name.trim()) return;
+      const key = name.trim();
+      if (!state.years[key]) {
+        state.years[key] = { currentWeek: 1, weeks: { 1: { start: "", end: "", lessons: [] } } };
+      }
+      state.currentYear = key;
+      saveState();
+      render();
+      toast("Đã chuyển sang năm học " + key);
+    }
+
+    function onYearChange() {
+      state.currentYear = document.getElementById("yearSelect").value;
+      saveState();
+      render();
+    }
+
+    function updateWeekMeta() {
+      const y = currentYearObj();
+      const oldWeek = Number(y.currentWeek || 13);
+      const newWeek = Math.max(1, Number(document.getElementById("weekNum").value || oldWeek));
+      const start = document.getElementById("weekStart").value;
+      const end = document.getElementById("weekEnd").value;
+
+      if (newWeek !== oldWeek && !y.weeks[newWeek]) {
+        y.weeks[newWeek] = { start, end, lessons: [] };
+      }
+      y.currentWeek = newWeek;
+      y.weeks[newWeek].start = start;
+      y.weeks[newWeek].end = end;
+      saveState();
+      render();
+    }
+
+    function copyPrevWeek() {
+      const y = currentYearObj();
+      const curNum = Number(y.currentWeek || 13);
+      const prev = y.weeks[curNum - 1];
+      if (!prev || !prev.lessons || !prev.lessons.length) {
+        toast("Tuần trước chưa có tiết dạy để sao chép");
+        return;
+      }
+      const cur = currentWeekObj();
+      const cloned = prev.lessons.map(l => ({ ...l, id: String(Date.now() + Math.random()) }));
+      cur.lessons = cur.lessons.concat(cloned);
+      saveState();
+      render();
+      toast("Đã sao chép " + cloned.length + " tiết từ tuần " + (curNum - 1));
+    }
+
+    function resetFilters() {
+      document.getElementById("filterClass").value = "";
+      document.getElementById("filterSubject").value = "";
+      document.getElementById("filterSession").value = "";
+      document.getElementById("searchInput").value = "";
+      render();
+    }
+
+    function openLessonModal(lesson = null, presetDay = 2) {
+      document.getElementById("modalTitle").textContent = lesson ? "Sửa tiết dạy" : "Thêm tiết dạy";
+      document.getElementById("editLessonId").value = lesson ? lesson.id : "";
+      document.getElementById("lDay").value = lesson ? lesson.day : presetDay;
+      document.getElementById("lSession").value = lesson ? lesson.session : "Sáng";
+      document.getElementById("lPeriod").value = lesson ? lesson.period : 1;
+      document.getElementById("lClass").value = lesson ? lesson.className : "";
+      document.getElementById("lSubject").value = lesson ? lesson.subject : "";
+      document.getElementById("lPPCT").value = lesson ? lesson.ppct : "";
+      document.getElementById("lTopic").value = lesson ? lesson.topic : "";
+      document.getElementById("lEquip").value = lesson ? lesson.equipment : "";
+      document.getElementById("lNote").value = lesson ? lesson.note : "";
+      document.getElementById("lessonModal").classList.add("open");
+    }
+
+    function closeLessonModal() {
+      document.getElementById("lessonModal").classList.remove("open");
+    }
+
+    function saveLesson() {
+      const w = currentWeekObj();
+      const id = document.getElementById("editLessonId").value;
+      const item = {
+        id: id || String(Date.now() + Math.random()),
+        day: Number(document.getElementById("lDay").value),
+        session: document.getElementById("lSession").value,
+        period: Number(document.getElementById("lPeriod").value || 1),
+        className: document.getElementById("lClass").value.trim(),
+        subject: document.getElementById("lSubject").value.trim(),
+        ppct: document.getElementById("lPPCT").value.trim(),
+        topic: document.getElementById("lTopic").value.trim(),
+        equipment: document.getElementById("lEquip").value.trim(),
+        note: document.getElementById("lNote").value.trim()
+      };
+      if (!item.topic && !item.subject) {
+        toast("Vui lòng nhập môn học hoặc tên bài dạy");
+        return;
+      }
+      if (id) {
+        w.lessons = w.lessons.map(l => l.id === id ? item : l);
+      } else {
+        w.lessons.push(item);
+      }
+      saveState();
+      closeLessonModal();
+      render();
+      toast("Đã lưu tiết dạy");
+    }
+
+    function deleteLesson(id) {
+      if (!confirm("Xóa tiết dạy này?")) return;
+      const w = currentWeekObj();
+      w.lessons = w.lessons.filter(l => l.id !== id);
+      saveState();
+      render();
+      toast("Đã xóa tiết dạy");
+    }
+
+    function clearAllData() {
+      if (!confirm("Xóa toàn bộ dữ liệu lịch báo giảng trên máy này?")) return;
+      state = defaultData();
+      saveState();
+      render();
+      toast("Đã xóa toàn bộ dữ liệu");
+    }
+
+    function saveSettings() {
+      state.school = document.getElementById("cfgSchool").value.trim() || "THCS & THPT Đường Hoa Cương";
+      state.teacher = document.getElementById("cfgTeacher").value.trim() || "Lương Hoài Mạnh";
+      saveState();
+      render();
+      toast("Đã cập nhật thông tin");
+    }
+
+    function formatDateShort(iso, addDays = 0) {
+      if (!iso) return "";
+      const d = new Date(iso + "T00:00:00");
+      if (isNaN(d)) return "";
+      d.setDate(d.getDate() + addDays);
+      return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0");
+    }
+
+    function render() {
+      document.getElementById("hdrSchool").textContent = state.school;
+      document.getElementById("hdrTeacher").textContent = state.teacher;
+
+      const yearSel = document.getElementById("yearSelect");
+      const years = Object.keys(state.years);
+      yearSel.innerHTML = years.map(y => `<option value="${y}" ${y === state.currentYear ? "selected" : ""}>Năm học ${y}</option>`).join("");
+
+      const yObj = currentYearObj();
+      const wObj = currentWeekObj();
+      document.getElementById("weekNum").value = yObj.currentWeek;
+      document.getElementById("weekStart").value = wObj.start || "";
+      document.getElementById("weekEnd").value = wObj.end || "";
+
+      const lessons = wObj.lessons || [];
+      const classes = [...new Set(lessons.map(l => l.className).filter(Boolean))];
+      const subjects = [...new Set(lessons.map(l => l.subject).filter(Boolean))];
+
+      const fClass = document.getElementById("filterClass");
+      const curClass = fClass.value;
+      fClass.innerHTML = `<option value="">Tất cả lớp</option>` + classes.map(c => `<option value="${c}">${c}</option>`).join("");
+      fClass.value = classes.includes(curClass) ? curClass : "";
+
+      const fSub = document.getElementById("filterSubject");
+      const curSub = fSub.value;
+      fSub.innerHTML = `<option value="">Tất cả môn</option>` + subjects.map(s => `<option value="${s}">${s}</option>`).join("");
+      fSub.value = subjects.includes(curSub) ? curSub : "";
+
+      const fSession = document.getElementById("filterSession").value;
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      const filtered = lessons.filter(l => {
+        if (fClass.value && l.className !== fClass.value) return false;
+        if (fSub.value && l.subject !== fSub.value) return false;
+        if (fSession && l.session !== fSession) return false;
+        if (q) {
+          const hay = `${l.topic} ${l.equipment} ${l.note} ${l.className} ${l.subject}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const morning = lessons.filter(l => l.session === "Sáng").length;
+      const afternoon = lessons.filter(l => l.session === "Chiều").length;
+      document.getElementById("statTotal").textContent = lessons.length;
+      document.getElementById("statSession").textContent = `Sáng: ${morning} · Chiều: ${afternoon}`;
+      document.getElementById("statClasses").textContent = classes.length;
+      document.getElementById("statSubjects").textContent = subjects.length;
+      document.getElementById("statFiltered").textContent = filtered.length;
+
+      const daysEl = document.getElementById("daysContainer");
+      daysEl.innerHTML = DAYS.map(day => {
+        const dateStr = formatDateShort(wObj.start, day.offset);
+        const list = filtered
+          .filter(l => Number(l.day) === day.d)
+          .sort((a, b) => (a.session === b.session ? a.period - b.period : a.session.localeCompare(b.session)));
+
+        const bodyHtml = list.length
+          ? list.map(l => `
+              <div class="lesson-item">
+                <div class="lesson-top">
+                  <span>${l.session} · Tiết ${l.period} ${l.ppct ? `(PPCT ${l.ppct})` : ""}</span>
+                  <span>${l.className || ""} ${l.subject ? "— " + l.subject : ""}</span>
+                </div>
+                <div style="font-size:14px;font-weight:600;">${escapeHtml(l.topic || "")}</div>
+                ${l.equipment ? `<div class="lesson-meta">Thiết bị: ${escapeHtml(l.equipment)}</div>` : ""}
+                ${l.note ? `<div class="lesson-meta">Ghi chú: ${escapeHtml(l.note)}</div>` : ""}
+                <div class="lesson-actions no-print">
+                  <button class="btn btn-outline btn-sm" onclick='openLessonModal(${JSON.stringify(l).replace(/'/g,"&#39;")})'>Sửa</button>
+                  <button class="btn btn-red btn-sm" onclick="deleteLesson('${l.id}')">Xóa</button>
+                </div>
+              </div>
+            `).join("")
+          : `<div class="empty-day">Chưa có tiết dạy nào hiển thị trong ${day.name.toLowerCase()}.</div>`;
+
+        return `
+          <div class="day-card">
+            <div class="day-head">
+              <div><strong>${day.name}</strong> ${dateStr ? `<span>· Ngày ${dateStr}</span>` : ""}</div>
+              <button class="btn btn-outline btn-sm no-print" onclick="openLessonModal(null, ${day.d})">+ Thêm tiết</button>
+            </div>
+            <div class="day-body">${bodyHtml}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `lich-bao-giang-${state.currentYear}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast("Đã tải file JSON");
+    }
+
+    async function copyJSON() {
+      const txt = JSON.stringify(state, null, 2);
+      document.getElementById("jsonBox").value = txt;
+      try {
+        await navigator.clipboard.writeText(txt);
+        toast("Đã sao chép JSON");
+      } catch {
+        toast("Đã đưa JSON ra ô văn bản để sao chép");
+      }
+    }
+
+    function importJSONFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("jsonBox").value = reader.result;
+        importJSONText();
+      };
+      reader.readAsText(file);
+    }
+
+    function importJSONText() {
+      const raw = document.getElementById("jsonBox").value.trim();
+      if (!raw) return toast("Chưa có dữ liệu JSON");
+      try {
+        const incoming = JSON.parse(raw);
+        if (!incoming.years || typeof incoming.years !== "object") {
+          return toast("File JSON không đúng định dạng Lịch Báo Giảng");
+        }
+        const mode = document.getElementById("importMode").value;
+        if (mode === "replace") {
+          state = { ...defaultData(), ...incoming };
+        } else {
+          state.school = incoming.school || state.school;
+          state.teacher = incoming.teacher || state.teacher;
+          for (const [yKey, yVal] of Object.entries(incoming.years)) {
+            if (!state.years[yKey]) {
+              state.years[yKey] = yVal;
+            } else {
+              state.years[yKey].weeks = { ...(state.years[yKey].weeks || {}), ...(yVal.weeks || {}) };
+            }
+          }
+          if (incoming.currentYear) state.currentYear = incoming.currentYear;
+        }
+        saveState();
+        render();
+        switchTab("schedule");
+        toast("Đã nhập dữ liệu JSON thành công");
+      } catch {
+        toast("JSON không hợp lệ");
+      }
+    }
+
+    function exportCSV() {
+      const yObj = currentYearObj();
+      const wObj = currentWeekObj();
+      const rows = [["Năm học","Tuần","Thứ","Buổi","Tiết","Lớp","Môn học","Tiết PPCT","Tên bài dạy","Thiết bị","Ghi chú"]];
+      (wObj.lessons || []).forEach(l => {
+        rows.push([state.currentYear, yObj.currentWeek, l.day, l.session, l.period, l.className, l.subject, l.ppct, l.topic, l.equipment, l.note]);
+      });
+      const csv = "﻿" + rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g,'""')}"`).join(",")).join("
+");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `lich-bao-giang-tuan-${yObj.currentWeek}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast("Đã xuất file CSV (mở bằng Excel)");
+    }
+
+    render();
+  </script>
+</body>
+</html>
